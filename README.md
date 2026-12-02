@@ -2,9 +2,9 @@
 
 **A real alarm clock for [Claude Code](https://claude.com/claude-code) on Windows.** Leave Claude working on a long task, take a nap, and get woken up the moment it finishes or needs your permission. It rings and buzzes non-stop, flashes the screen red and turns the volume up until you press *I'm awake*. For everyday work there is a quiet notification mode too.
 
-![Real recording: Claude Code runs a background command, Claude Alarm stays silent, then rings when Claude reports that the command has finished](docs/demo.gif)
+![Real recording: Claude Code starts a background timer, Claude Alarm stays silent, then rings when Claude reports the timer is up](docs/demo.gif)
 
-*A real, unedited screen recording. Claude runs `sleep 5` in the background and says it will report back: Claude Alarm stays silent, because that is not the final answer yet. It rings only when Claude reports that the command has finished.*
+*A real, unedited screen recording (the app's interface was in Russian at the time). Claude starts a 5-second timer in the background and says it will report back: Claude Alarm stays silent, because that is not the final answer yet. It rings only when Claude says the timer is up.*
 
 One small `.exe`, no installer and nothing extra to download. The interface is in English by default and switches to Russian with one button; the choice is remembered. [Русская версия ниже](#русский)
 
