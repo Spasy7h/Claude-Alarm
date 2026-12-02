@@ -1,8 +1,10 @@
-# Claude Alarm
+﻿# Claude Alarm
 
 **A real alarm clock for [Claude Code](https://claude.com/claude-code) on Windows.** Leave Claude working on a long task, take a nap, and get woken up the moment it finishes or needs your permission. It rings and buzzes non-stop, flashes the screen red and turns the volume up until you press *I'm awake*. For everyday work there is a quiet notification mode too.
 
-![Alarm clock mode: full-screen red overlay with "I'm awake" and "Snooze" buttons](docs/alarm.png)
+![Real recording: Claude Code starts a background timer, Claude Alarm stays silent, then rings when Claude reports the timer is up](docs/demo.gif)
+
+*A real, unedited screen recording (the app's interface was in Russian at the time). Claude starts a 5-second timer in the background and says it will report back: Claude Alarm stays silent, because that is not the final answer yet. It rings only when Claude says the timer is up.*
 
 One small `.exe`, no installer and nothing extra to download. The interface is in English by default and switches to Russian with one button; the choice is remembered. [Русская версия ниже](#русский)
 
@@ -19,13 +21,16 @@ Most tools only play a short sound, which is easy to sleep through or miss when 
 
 The alarm turns off with the button, with your next message to Claude, or (for a permission request) when you approve the action. Only one alarm rings at a time, and it can be switched on from the tray menu in one click.
 
+![Alarm clock mode: full-screen red overlay with "I'm awake" and "Snooze" buttons](docs/alarm.png)
+
 ## Features
 
 - **One-button setup.** *Connect to Claude Code* adds the hooks to `~/.claude/settings.json` and *Disconnect* removes only its own. Everything else in the file stays as it was, and a backup (`settings.json.bak-claudealarm`) is made before the first change.
 - **Rings when Claude needs you:** a reply is finished, Claude waits for permission, sits idle waiting for your input or asks a question. Subagent finish and session start/end can be switched on too. Every event has its own sound, volume, repeat mode, spoken phrase, popup and custom command (Telegram, a webhook, anything `cmd` can run).
 - **Final answer only.** Claude Code fires its `Stop` hook even when Claude has only launched a background task and will carry on later. Claude Alarm reads the session transcript and waits for the real final reply. If a background task hangs and Claude stays silent, it rings anyway after a configurable time.
 - **Notification mode** for when you are at the desk: a short sound and a small popup that disappears by itself.
-- **Stays out of the way.** Ringing stops as soon as you reply or approve the action. You can mute everything, mute for 30 minutes, an hour or until 8:00 tomorrow, set quiet hours, or ring only for replies that took longer than N seconds.
+- **Long replies only.** Tick it and a finished reply rings only if it took longer than the threshold (1 minute by default, adjustable: half a minute, ten minutes…), so a quick back-and-forth about your project stays quiet. It is off by default, so a quick first test rings as expected. Permission requests still ring right away, because Claude is blocked until you answer.
+- **Stays out of the way.** Ringing stops as soon as you reply or approve the action. You can mute everything, mute for 30 minutes, an hour or until 8:00 tomorrow, or set quiet hours.
 - **Lives in the tray.** The X button hides the window; right-click the tray icon to switch mode, mute or stop ringing. It can start with Windows or together with Claude Code, and creates a desktop shortcut on request.
 
 ![Claude Alarm settings window with a "Waiting for permission" popup](docs/main.png)
@@ -109,7 +114,8 @@ MIT, see [LICENSE](LICENSE).
 - **Подключение одной кнопкой.** «Подключить к Claude Code» добавляет хуки в `~/.claude/settings.json`, «Отключить» убирает только свои. Остальное в файле не трогается, перед первой правкой делается резервная копия.
 - **Только финальный ответ.** Если Claude лишь запустил фоновую задачу и скоро продолжит, звонка не будет: программа дождётся настоящего финального ответа.
 - **Режим «Уведомление»** для работы за компьютером: короткий звук и маленькое окошко, которое исчезает само.
-- **Не мешает.** Звон прекращается, как только вы ответили или разрешили действие. Есть «Выключить все звуки», тишина на 30 минут, час или до завтра, тихие часы и «звонить, только если ответ шёл дольше N секунд». У каждого события свои звук, громкость, повторы, озвучиваемая фраза и своя команда.
+- **Только долгие ответы.** Включите галочку, и звонок будет раздаваться, только если ответ занял больше порога (по умолчанию 1 минута, можно полминуты, десять минут…), поэтому короткие обсуждения проекта пройдут тихо. По умолчанию выключено, чтобы первая быстрая проверка сразу звенела. Запросы разрешения звонят сразу: Claude стоит и ждёт вас.
+- **Не мешает.** Звон прекращается, как только вы ответили или разрешили действие. Есть «Выключить все звуки», тишина на 30 минут, час или до завтра и тихие часы. У каждого события свои звук, громкость, повторы, озвучиваемая фраза и своя команда.
 - **Живёт в трее.** Крестик сворачивает окно в трей, правый клик по значку открывает меню. Есть автозапуск с Windows или вместе с Claude Code и кнопка ярлыка на рабочем столе.
 
 **Установка.** Скачайте `ClaudeAlarm.exe` со страницы Releases, запустите и нажмите *Connect to Claude Code* (интерфейс переключается на русский кнопкой «Русский» внизу окна). Уже запущенные сессии Claude Code подхватят хуки после перезапуска или команды `/hooks`.
@@ -117,3 +123,4 @@ MIT, see [LICENSE](LICENSE).
 **Удаление.** Нажмите «Отключить от Claude Code», снимите галочку «Запускать вместе с Windows», нажмите «Сохранить и применить» и выберите «Выход» в меню значка в трее. Затем удалите папки `C:\ProgramData\ClaudeAlarm` и `%APPDATA%\ClaudeAlarm` и ярлык на рабочем столе. Файл `~/.claude/settings.json.bak-claudealarm` — резервная копия до первого изменения, его можно удалить, когда он станет не нужен.
 
 Сборка: `.\build.ps1`, нужна только Windows 10 или 11. Лицензия MIT.
+

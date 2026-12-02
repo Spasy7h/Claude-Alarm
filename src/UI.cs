@@ -427,7 +427,7 @@ namespace ClaudeAlarm
         bool startHidden, shownOnce, reallyExit, balloonShown;
         NotifyIcon tray;
         ToolStripMenuItem miNotify, miAlarm;
-        CheckBox chkWin, chkWithClaude;
+        CheckBox chkWin, chkWithClaude, chkMinOn;
         EventWaitHandle showEvt;
 
         protected override void SetVisibleCore(bool value)
@@ -509,13 +509,17 @@ namespace ClaudeAlarm
             rbNotify = new RadioButton(); rbNotify.Text = T.S("Уведомление — короткий сигнал и маленькое окошко (звук настраивается на вкладке «События»)"); rbNotify.SetBounds(16, 22, 760, 24); gm.Controls.Add(rbNotify);
             rbAlarm = new RadioButton(); rbAlarm.Text = T.S("Будильник — звонит и жужжит без остановки, пока вы не нажмёте «Я проснулся» (вкладка «Будильник»)"); rbAlarm.SetBounds(16, 48, 760, 24); gm.Controls.Add(rbAlarm);
 
-            GroupBox gf = G(p1, T.S("Какие ответы озвучивать"), 8, 182, W, 84);
+            GroupBox gf = G(p1, T.S("Какие ответы озвучивать"), 8, 182, W, 112);
             chkFinal = C(gf, T.S("Только финальный ответ: молчать, если Claude лишь запустил фоновую задачу и скоро продолжит"), 16, 22, 760);
             L(gf, T.S("Если фоновая задача висит дольше этого и Claude молчит — всё равно позвонить через"), 32, 54, 480, 20);
             numBg = N(gf, 518, 51, 56, 0, 600);
             L(gf, T.S("мин (0 = не звонить)"), 580, 54, 160, 20);
+            chkMinOn = C(gf, T.S("Только долгие ответы: звонить, если ответ занял больше"), 16, 82, 412);
+            numMin = N(gf, 432, 81, 64, 0, 600); numMin.DecimalPlaces = 1; numMin.Increment = 0.5M; numMin.Minimum = 0.1M;
+            L(gf, T.S("мин (короткие обсуждения не будут звенеть)"), 502, 84, 286, 20);
+            chkMinOn.CheckedChanged += delegate { numMin.Enabled = chkMinOn.Checked; };
 
-            GroupBox g2 = G(p1, T.S("Общие настройки"), 8, 272, W, 172);
+            GroupBox g2 = G(p1, T.S("Общие настройки"), 8, 300, W, 144);
             chkMuted = C(g2, T.S("Выключить все звуки"), 16, 22, 170);
             lblSnooze = L(g2, "", 192, 26, 320, 20); lblSnooze.ForeColor = Color.FromArgb(200, 90, 40);
             B(g2, T.S("30 мин"), 500, 20, 66, 28, delegate { Snooze(30); });
@@ -537,9 +541,6 @@ namespace ClaudeAlarm
             L(g2, T.S("Голос:"), 470, 90, 50, 20);
             cbVoice = new ComboBox(); cbVoice.DropDownStyle = ComboBoxStyle.DropDownList; cbVoice.SetBounds(520, 86, 264, 24); g2.Controls.Add(cbVoice);
 
-            L(g2, T.S("Звонить по завершении ответа, только если он шёл дольше"), 16, 122, 380, 20);
-            numMin = N(g2, 400, 119, 60, 0, 3600);
-            L(g2, T.S("сек (0 = всегда)"), 466, 122, 120, 20);
 
             cbVoice.Items.Add(new Item("", T.S("(по умолчанию)")));
             try
@@ -759,7 +760,9 @@ namespace ClaudeAlarm
             tbMaster.Value = Math.Max(0, Math.Min(100, cfg.Volume));
             lblVol.Text = tbMaster.Value + "%";
             chkStopResp.Checked = cfg.StopOnRespond;
-            numMin.Value = Math.Max(0, Math.Min(3600, cfg.MinSeconds));
+            chkMinOn.Checked = cfg.MinOn;
+            numMin.Value = (decimal)Math.Max(0.1, Math.Min(600, cfg.MinMinutes));
+            numMin.Enabled = cfg.MinOn;
             cbVoice.SelectedIndex = 0;
             for (int i = 0; i < cbVoice.Items.Count; i++) if (((Item)cbVoice.Items[i]).Value == cfg.Voice) cbVoice.SelectedIndex = i;
             for (int i = 0; i < Cfg.Keys.Length; i++) lbEvents.SetItemChecked(i, cfg.Events[Cfg.Keys[i]].Enabled);
@@ -785,7 +788,8 @@ namespace ClaudeAlarm
             cfg.QuietTo = dtTo.Value.ToString("HH:mm");
             cfg.Volume = tbMaster.Value;
             cfg.StopOnRespond = chkStopResp.Checked;
-            cfg.MinSeconds = (int)numMin.Value;
+            cfg.MinOn = chkMinOn.Checked;
+            cfg.MinMinutes = (double)numMin.Value;
             cfg.Voice = cbVoice.SelectedItem == null ? "" : ((Item)cbVoice.SelectedItem).Value;
             cfg.AlarmSound = SoundValue(cbAlarmSound, cfg.AlarmSound);
             cfg.AlarmBuzz = chkBuzz.Checked; cfg.AlarmForceVolume = chkForce.Checked; cfg.AlarmFlash = chkFlash.Checked;
@@ -1008,6 +1012,7 @@ namespace ClaudeAlarm
         }
     }
 }
+
 
 
 

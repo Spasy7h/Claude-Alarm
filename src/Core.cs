@@ -12,7 +12,7 @@ using System.Web.Script.Serialization;
 
 [assembly: System.Reflection.AssemblyTitle("Claude Alarm")]
 [assembly: System.Reflection.AssemblyProduct("Claude Alarm")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
 
 namespace ClaudeAlarm
 {
@@ -224,7 +224,9 @@ namespace ClaudeAlarm
         public string QuietTo = "08:00";
         public int Volume = 80;
         public bool StopOnRespond = true;
-        public int MinSeconds = 0;
+        public bool MinOn = false;               // ring for a finished reply only if it took longer than MinMinutes
+        public double MinMinutes = 1.0;
+        public int MinSeconds = 0;              // legacy (v1.0), migrated into MinOn/MinMinutes on load
         public string Voice = "";
         public string Lang = "en";              // en | ru
         public string Mode = "notify";          // notify | alarm
@@ -340,6 +342,8 @@ namespace ClaudeAlarm
             catch { c = null; }
             if (c == null) c = new Cfg();
             T.Ru = c.Lang == "ru";
+            if (c.MinSeconds > 0) { c.MinOn = true; c.MinMinutes = Math.Max(0.1, c.MinSeconds / 60.0); c.MinSeconds = 0; }
+            if (c.MinMinutes <= 0) c.MinMinutes = 1.0;
             if (c.Events == null) c.Events = new Dictionary<string, EventCfg>();
             foreach (string k in Keys)
                 if (!c.Events.ContainsKey(k) || c.Events[k] == null) c.Events[k] = DefaultFor(k);
@@ -679,6 +683,8 @@ namespace ClaudeAlarm
     }
 
 }
+
+
 
 
 

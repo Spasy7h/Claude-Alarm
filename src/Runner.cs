@@ -137,7 +137,7 @@ namespace ClaudeAlarm
             if (!cfg.Events.TryGetValue(key, out ec) || !ec.Enabled) return 0;
             if (cfg.IsSilenced()) return 0;
 
-            if (key == "Stop" && cfg.MinSeconds > 0)
+            if (key == "Stop" && cfg.MinOn && cfg.MinMinutes > 0)
             {
                 try
                 {
@@ -145,7 +145,7 @@ namespace ClaudeAlarm
                     if (File.Exists(f))
                     {
                         long t = long.Parse(File.ReadAllText(f).Trim());
-                        if ((DateTime.UtcNow - new DateTime(t, DateTimeKind.Utc)).TotalSeconds < cfg.MinSeconds) return 0;
+                        if ((DateTime.UtcNow - new DateTime(t, DateTimeKind.Utc)).TotalSeconds < cfg.MinMinutes * 60) return 0; // a quick back-and-forth: stay silent
                     }
                 }
                 catch { }
@@ -155,4 +155,5 @@ namespace ClaudeAlarm
         }
     }
 }
+
 

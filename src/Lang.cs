@@ -159,9 +159,12 @@ namespace ClaudeAlarm
             d[" (тишина до "] = " (muted until ";
             d["Claude Alarm продолжает работать"] = "Claude Alarm keeps running";
             d["Значок остался в трее у часов. Правый клик — меню, «Выход» — закрыть совсем."] = "The icon stays in the tray near the clock. Right-click for the menu, \"Exit\" to quit completely.";
+            d["Только долгие ответы: звонить, если ответ занял больше"] = "Long replies only: ring if the reply took longer than";
+            d["мин (короткие обсуждения не будут звенеть)"] = "min (quick back-and-forth won't ring)";
             return d;
         }
     }
 }
+
 
 
